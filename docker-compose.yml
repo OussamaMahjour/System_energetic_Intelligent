@@ -1,0 +1,35 @@
+
+services:
+  # MQTT Broker
+  broker:
+    image: eclipse-mosquitto:latest
+    container_name: mosquitto_broker
+    ports:
+      - "1883:1883"   # MQTT Port
+      - "9001:9001"   # WebSockets Port (useful for browser-based tools)
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+    #   - ./mosquitto/data:/mosquitto/data
+    #   - ./mosquitto/log:/mosquitto/log
+   
+    restart: always
+
+  # Node-RED Dashboard
+  node-red:
+    image: nodered/node-red:latest
+    container_name: nodered_app
+    depends_on:
+      - broker
+    ports:
+      - "1880:1880"   # UI Port
+    # volumes:
+    #   - ./nodered_data:/data
+    
+    environment:
+      - TZ=Africa/Casablanca
+    restart: always
+
+include:
+    - .\IoT-data-simulator\docker-compose.yml
+
+
